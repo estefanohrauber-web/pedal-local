@@ -125,6 +125,32 @@ class AppSettings {
         haDetalheEndereco: haDetalheEndereco ?? this.haDetalheEndereco,
       );
 
+  /// Estes ajustes com os da bike de [bike]: a bike e a calibração dela são da casa, não da
+  /// pessoa (perfis, 08/12/2026). Nome, peso, meta, FTP, plano e endereços continuam estes.
+  AppSettings comBikeDe(AppSettings bike) => AppSettings(
+        pesoKg: pesoKg,
+        modoPotencia: bike.modoPotencia,
+        base: bike.base,
+        fator: bike.fator,
+        cargaPadrao: cargaPadrao,
+        metaSemanalKm: metaSemanalKm,
+        ultimaBikeId: bike.ultimaBikeId,
+        ultimaBikeNome: bike.ultimaBikeNome,
+        nome: nome,
+        margemVolta: margemVolta,
+        voz: voz,
+        vozId: vozId,
+        ftp: ftp,
+        planoId: planoId,
+        planoInicio: planoInicio,
+        intensidade: intensidade,
+        controleBike: bike.controleBike,
+        voltasBotao: bike.voltasBotao,
+        limiteBotao: bike.limiteBotao,
+        haEndereco: haEndereco,
+        haDetalheEndereco: haDetalheEndereco,
+      );
+
   Map<String, String> toMap() => {
         'pesoKg': '$pesoKg',
         'modoPotencia': modoPotencia.name,
@@ -204,6 +230,24 @@ class SqliteSettingsStore implements SettingsStore {
       settings.toMap().forEach((k, v) => batch.insert('settings', {'key': k, 'value': v}));
       await batch.commit(noResult: true);
     });
+  }
+}
+
+/// Os ajustes de uma pessoa que não é a principal: o dela, com a bike lida e gravada nos ajustes
+/// da principal (a bike e a calibração são uma só para a casa toda).
+class PerfilSettingsStore implements SettingsStore {
+  PerfilSettingsStore(this._pessoa, this._principal);
+
+  final SettingsStore _pessoa;
+  final SettingsStore _principal;
+
+  @override
+  Future<AppSettings> load() async => (await _pessoa.load()).comBikeDe(await _principal.load());
+
+  @override
+  Future<void> save(AppSettings settings) async {
+    await _pessoa.save(settings);
+    await _principal.save((await _principal.load()).comBikeDe(settings));
   }
 }
 

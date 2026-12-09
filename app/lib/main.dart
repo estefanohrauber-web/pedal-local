@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app.dart';
 import 'core/theme/app_theme.dart';
 import 'data/db/app_database.dart';
+import 'data/perfis.dart';
 import 'data/providers.dart';
 import 'features/abertura/abertura.dart';
 
@@ -15,9 +16,15 @@ Future<void> main(List<String> args) async {
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   try {
     final db = await banco;
+    // Quem pedala neste aparelho (perfis, 08/12/2026). Se der errado, segue só com a principal.
+    var perfis = const <Perfil>[];
+    try {
+      perfis = await carregarPerfis(db, PastaBancosDosPerfis());
+    } catch (_) {}
     runApp(ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(db),
+        perfisIniciaisProvider.overrideWithValue(perfis),
         // A fonte vem dentro do app (pubspec.yaml) com todos os pesos: o negrito existe de verdade.
         appThemeProvider.overrideWithValue(
           buildAppTheme(textTheme: ThemeData().textTheme.apply(fontFamily: appFontFamily)),

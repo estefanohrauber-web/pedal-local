@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'ha_detalhe.dart';
 import 'ha_retrato.dart';
+import 'perfis.dart';
 import 'providers.dart';
 import 'rides_store.dart';
 import 'routes_store.dart';
@@ -524,22 +525,29 @@ String assinaturaHa(String texto) {
   return '${bytes.length}-${h.toRadixString(16)}';
 }
 
-/// O estado fica em `files/ha_envio.json` (o banco não muda).
-final haEnvioEstadoStoreProvider = Provider<HaEnvioEstadoStore>(
-  (ref) => ArquivoHaEnvioEstadoStore(
-    () async => File(p.join((await getApplicationSupportDirectory()).path, 'ha_envio.json')),
-  ),
-);
+/// O arquivo de estado de cada pessoa: a principal fica com o nome de sempre (`ha_envio.json`), as
+/// outras ganham o id no nome (`ha_envio_p123.json`).
+String arquivoDoPerfil(String base, String perfilId) =>
+    perfilId == Perfil.idPrincipal ? '$base.json' : '${base}_$perfilId.json';
+
+/// O estado fica em `files/ha_envio.json` (o banco não muda), um por pessoa.
+final haEnvioEstadoStoreProvider = Provider<HaEnvioEstadoStore>((ref) {
+  final perfil = ref.watch(perfisProvider.select((e) => e.ativo));
+  return ArquivoHaEnvioEstadoStore(
+    () async => File(p.join((await getApplicationSupportDirectory()).path, arquivoDoPerfil('ha_envio', perfil))),
+  );
+});
 
 /// O último envio, para os Ajustes mostrarem.
 final haEnvioEstadoProvider = FutureProvider<HaEnvioEstado>((ref) => ref.watch(haEnvioEstadoStoreProvider).load());
 
-/// O que já foi do detalhe fica em `files/ha_detalhe.json`.
-final haDetalheEstadoStoreProvider = Provider<HaDetalheEstadoStore>(
-  (ref) => ArquivoHaDetalheEstadoStore(
-    () async => File(p.join((await getApplicationSupportDirectory()).path, 'ha_detalhe.json')),
-  ),
-);
+/// O que já foi do detalhe fica em `files/ha_detalhe.json`, um por pessoa.
+final haDetalheEstadoStoreProvider = Provider<HaDetalheEstadoStore>((ref) {
+  final perfil = ref.watch(perfisProvider.select((e) => e.ativo));
+  return ArquivoHaDetalheEstadoStore(
+    () async => File(p.join((await getApplicationSupportDirectory()).path, arquivoDoPerfil('ha_detalhe', perfil))),
+  );
+});
 
 /// O detalhe dos pedais, para os Ajustes mostrarem.
 final haDetalheEstadoProvider = FutureProvider<HaDetalheEstado>(

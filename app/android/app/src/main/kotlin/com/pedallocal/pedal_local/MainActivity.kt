@@ -2,6 +2,7 @@ package com.pedallocal.pedal_local
 
 import android.annotation.TargetApi
 import android.app.PictureInPictureParams
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Build
@@ -26,6 +27,10 @@ private const val PRAZO_MS = 1000L
 /** Canal da miniatura do pedal (igual ao de `Miniatura` em Dart). */
 private const val CANAL_MINIATURA = "pedalaqui/miniatura"
 
+/** Canal do painel da casa (igual ao de `painel_casa.dart`): o tablet do porão roda o painel no Fully Kiosk. */
+private const val CANAL_CASA = "pedalaqui/casa"
+private const val PAINEL = "de.ozerov.fully"
+
 class MainActivity : FlutterActivity() {
     /** Durante o pedal na rota: sair do app vira a janela flutuante com o mapa. */
     private var miniaturaPermitida = false
@@ -41,6 +46,24 @@ class MainActivity : FlutterActivity() {
                 } else {
                     resultado.notImplemented()
                 }
+            }
+        }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CANAL_CASA).setMethodCallHandler { chamada, resultado ->
+            when (chamada.method) {
+                "temPainel" -> resultado.success(packageManager.getLaunchIntentForPackage(PAINEL) != null)
+                "voltar" -> {
+                    // Abre o painel e fecha o Pedalaqui: a próxima abertura pergunta quem vai pedalar.
+                    val abrir = packageManager.getLaunchIntentForPackage(PAINEL)
+                    if (abrir == null) {
+                        resultado.success(false)
+                    } else {
+                        abrir.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        startActivity(abrir)
+                        resultado.success(true)
+                        finishAndRemoveTask()
+                    }
+                }
+                else -> resultado.notImplemented()
             }
         }
     }

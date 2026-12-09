@@ -51,5 +51,7 @@
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="https"/>
         </intent>
+        <!-- Painel da casa (Fully Kiosk) no tablet: o botão "Painel" volta para ele. -->
+        <package android:name="de.ozerov.fully" />
     </queries>
 </manifest>

@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/bike/bike_chip.dart';
 import '../../features/escolher_pedal/escolher_pedal_sheet.dart';
+import '../../features/perfis/quem_pedala.dart';
+import '../painel_casa.dart';
 import '../theme/app_theme.dart';
 import 'botao_ajustes.dart';
 import 'pedalaqui_logo.dart';
@@ -34,7 +36,16 @@ class ShellScaffold extends StatelessWidget {
             child: PedalaquiWordmark(fontSize: 22, style: ref.watch(brandTextStyleProvider)),
           ),
         ),
-        actions: const [BikeChip(), SizedBox(width: 2), BotaoAjustes(), SizedBox(width: 6)],
+        // Painel da casa e a bolinha de quem pedala só aparecem no tablet da casa (08/12/2026).
+        actions: const [
+          BotaoPainelCasa(),
+          PerfilChip(),
+          SizedBox(width: 4),
+          BikeChip(),
+          SizedBox(width: 2),
+          BotaoAjustes(),
+          SizedBox(width: 6),
+        ],
       ),
       body: shell,
       bottomNavigationBar: DecoratedBox(

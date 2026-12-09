@@ -10,6 +10,7 @@ import 'data/providers.dart';
 import 'data/relief_upgrade.dart';
 import 'data/routes_store.dart';
 import 'features/abertura/abertura.dart';
+import 'features/perfis/quem_pedala.dart';
 
 class PedalLocalApp extends ConsumerStatefulWidget {
   const PedalLocalApp({super.key});
@@ -65,7 +66,7 @@ class _PedalLocalAppState extends ConsumerState<PedalLocalApp> {
       builder: (context, child) => Abertura(
         nameStyle: ref.watch(brandTextStyleProvider),
         doAndroid: ref.watch(aberturaDoAndroidProvider),
-        child: child ?? const SizedBox.shrink(),
+        child: PortaoQuemPedala(child: child ?? const SizedBox.shrink()),
       ),
     );
   }

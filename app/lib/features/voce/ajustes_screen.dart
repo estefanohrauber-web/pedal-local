@@ -8,9 +8,11 @@ import '../../core/theme/app_theme.dart';
 import '../../core/voice.dart';
 import '../../core/widgets/common.dart';
 import '../../data/ha_envio.dart';
+import '../../data/perfis.dart';
 import '../../data/providers.dart';
 import '../../data/settings_store.dart';
 import '../../domain/power.dart';
+import '../perfis/quem_pedala.dart';
 
 /// Muda e guarda um ajuste na hora (“tudo se salva sozinho”). Uma gravação espera a outra, para
 /// a de uma tecla não passar por cima da seguinte.
@@ -289,7 +291,11 @@ class _AjustesAssuntoScreenState extends ConsumerState<AjustesAssuntoScreen> {
         labelText: 'Seu nome',
         hintText: 'Como quer ser chamado',
       ),
-      onChanged: (v) => _mudar((s) => s.copyWith(nome: v.trim())),
+      onChanged: (v) {
+        _mudar((s) => s.copyWith(nome: v.trim()));
+        // a bolinha do topo e a escolha de “Quem vai pedalar?” usam este nome
+        ref.read(perfisProvider.notifier).renomear(ref.read(perfisProvider).ativo, v.trim());
+      },
     ),
     const _Ajuda('Aparece no Início e na aba Você.'),
     const SizedBox(height: 14),
@@ -322,6 +328,8 @@ class _AjustesAssuntoScreenState extends ConsumerState<AjustesAssuntoScreen> {
     const _Ajuda(
       'O Início mostra quanto já foi da meta na semana (segunda a domingo).',
     ),
+    const SizedBox(height: 28),
+    const PessoasDoAparelho(),
   ];
 
   List<Widget> _bike(AppSettings s) {
@@ -642,8 +650,8 @@ class _AjustesAssuntoScreenState extends ConsumerState<AjustesAssuntoScreen> {
       onChanged: (v) => _mudar((s) => s.copyWith(haEndereco: v.trim())),
     ),
     const _Ajuda(
-      'O endereço da casa para este celular. Com ele, os seus pedais aparecem no painel da TV '
-      '(com o celular no Wi-Fi de casa). Vazio: não manda.',
+      'O endereço da casa para esta pessoa neste aparelho. Com ele, os seus pedais aparecem no '
+      'painel da casa (no Wi-Fi de casa). Vazio: não manda.',
     ),
     const SizedBox(height: 16),
     TextField(
